@@ -1,0 +1,5 @@
+FROM postgres:latest
+
+# Set time zone
+RUN ln -sf /usr/share/zoneinfo/{{ docker_container_timezone }} /etc/localtime && \
+    echo "{{ docker_container_timezone }}" > /etc/timezone

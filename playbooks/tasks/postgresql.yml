@@ -1,0 +1,51 @@
+#
+# PostgreSQL設定ファイル作成
+#
+- name: Create PostgreSQL data directory
+  file: path='{{ docker_host_config_root }}/postgresql/data' state=directory owner=root group=root mode=0755
+
+#
+# PostgreSQLコンテナ作成
+#
+- name: Create build directory
+  file:
+    path: '{{ docker_host_config_root }}/containers/postgresql/build'
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Create Dockerfile
+  template:
+    src: './containers/postgresql/templates/Dockerfile.j2'
+    dest: '{{ docker_host_config_root }}/containers/postgresql/build/Dockerfile'
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Build PostgreSQL image and push
+  docker_image:
+    name: local/postgresql
+    build:
+      path: '{{ docker_host_config_root }}/containers/postgresql/build'
+    source: build
+    force_source: yes
+
+- name: Create PostgreSQL container
+  docker_container:
+    name: postgresql
+    image: local/postgresql
+    recreate: yes
+    state: started
+    restart_policy: always
+    networks:
+      - name: local-network
+    env:
+      POSTGRES_PASSWORD: '{{ db_root_password }}'
+      POSTGRES_DB: '{{ main_db_name }}'
+      POSTGRES_USER: '{{ main_db_user }}'
+    log_driver: journald
+    log_options:
+      tag: "{{ '{{' }}.ImageName{{ '}}' }}/{{ '{{' }}.Name{{ '}}' }}/{{ '{{' }}.ID{{ '}}' }}"
+    volumes:
+      - '{{ docker_host_config_root }}/postgresql/data:/var/lib/postgresql'
