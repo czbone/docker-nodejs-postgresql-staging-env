@@ -41,7 +41,7 @@
     networks:
       - name: local-network
     env:
-      POSTGRES_PASSWORD: '{{ db_root_password }}'
+      POSTGRES_PASSWORD: '{{ main_db_password }}'
       POSTGRES_DB: '{{ main_db_name }}'
       POSTGRES_USER: '{{ main_db_user }}'
     log_driver: journald
